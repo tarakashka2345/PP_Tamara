@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Админ-панель — Старик Хинкалыч</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header>
+  <h2 style="font-family: 'Playfair Display'; color: #991d20; font-size: 28px;">Старик Хинкалыч</h2>
+  <a href="/">На сайт →</a>
+</header>
+<main>
+  <div id="stats"></div>
+  <div style="display:flex; gap:15px; margin-bottom:30px;">
+    <button data-tab="orders" class="pill">Заказы</button>
+    <button data-tab="reviews" class="pill">Отзывы</button>
+    <button data-tab="users" class="pill">Пользователи</button>
+    <button data-tab="receipts" class="pill">Чеки</button>
+  </div>
+  <div id="adminOrders"></div>
+  <div id="adminReviews" hidden></div>
+  <div id="adminUsers" hidden></div>
+  <div id="adminReceipts" hidden></div>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>

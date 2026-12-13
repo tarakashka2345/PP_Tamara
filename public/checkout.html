@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Оформление — Старик Хинкалыч</title>
+  <link rel="stylesheet" href="/checkout.css">
+</head>
+<body>
+  <header class="simple-header">
+    <a href="/">← Вернуться в меню</a>
+  </header>
+  <main class="checkout-page">
+    <h1>Оформление заказа</h1>
+    <div id="cartSummary">Загрузка...</div>
+    <form id="checkoutForm">
+      <div class="form-row">
+        <label>Тип получения</label>
+        <select name="deliveryType" id="deliveryType">
+          <option value="delivery">Доставка</option>
+          <option value="pickup">Самовывоз</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Способ оплаты</label>
+        <div class="payment-options">
+          <label class="payment-radio">
+            <input type="radio" name="paymentMethod" value="cash" checked onchange="toggleCardFields()">
+            <span class="radio-box">💵 Наличными</span>
+          </label>
+          <label class="payment-radio">
+            <input type="radio" name="paymentMethod" value="card" onchange="toggleCardFields()">
+            <span class="radio-box">💳 Картой</span>
+          </label>
+        </div>
+      </div>
+      <div id="cardFields" style="display: none; background: #faf8f5; padding: 20px; border-radius: 16px; margin-bottom: 20px; border: 1px dashed #e8e2dc;">
+        <div class="form-row">
+          <label>Номер карты</label>
+          <input name="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19">
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div class="form-row" style="flex: 1;">
+            <label>Срок действия</label>
+            <input name="cardExpiry" placeholder="ММ/ГГ" maxlength="5">
+          </div>
+          <div class="form-row" style="flex: 1;">
+            <label>CVV</label>
+            <input name="cardCvv" placeholder="***" maxlength="3" type="password">
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Номер телефона</label>
+        <input name="phone" required placeholder="+7 900 000-00-00">
+      </div>
+      <div class="form-row">
+        <label>Адрес доставки (улица, дом, квартира)</label>
+        <input name="address" placeholder="Улица, дом, подъезд, квартира">
+      </div>
+      <div class="form-row">
+        <label>Комментарий к заказу</label>
+        <textarea name="comment" rows="3" placeholder="Домофон, пожелания и т.д."></textarea>
+      </div>
+      <button class="pill" type="submit">Подтвердить заказ</button>
+      <p id="checkoutMsg"></p>
+    </form>
+  </main>
+  <script>
+    function toggleCardFields() {
+      const isCard = document.querySelector('input[name="paymentMethod"]:checked').value === 'card';
+      document.getElementById('cardFields').style.display = isCard ? 'block' : 'none';
+    }
+  </script>
+  <script src="/checkout.js"></script>
+</body>
+</html>

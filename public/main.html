@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Старик Хинкалыч — Новогоднее меню</title>
+  <link rel="stylesheet" href="/main.css">
+</head>
+<body class="intro-pending">
+<div class="intro" id="intro">
+  <div class="intro-mark">Старик<br>Хинкалыч</div>
+  <div class="intro-line"></div>
+  <p>Новый год уже близко...</p>
+</div>
+
+<div id="snow-container"></div>
+
+<header class="site-header">
+  <a class="logo" href="/">
+    <div class="logo-text">Старик<br>Хинкалыч</div>
+  </a>
+  <nav>
+    <a href="#" class="pill cart-btn" id="cartLink">
+      🛒 Корзина <span id="cartCount">0</span>
+    </a>
+    <a href="/auth" class="pill auth-btn" id="authLink">Войти</a>
+    <a href="/profile" class="pill profile-btn" id="profileLink" hidden></a>
+  </nav>
+</header>
+
+<main class="page-shell">
+  <aside class="sidebar">
+    <a class="category-link active" href="#" data-filter="all"><span>❄️</span> Новое</a>
+    <a class="category-link" href="#" data-filter="khinkali"><span>🥟</span> Хинкали</a>
+    <a class="category-link" href="#" data-filter="hot"><span>🍲</span> Горячее</a>
+    <a class="category-link" href="#" data-filter="bakery"><span>🥧</span> Мучное</a>
+    <a class="category-link" href="#" data-filter="snacks"><span>🥗</span> Закуски</a>
+    <a class="category-link" href="#" data-filter="sweets"><span>🍰</span> Сладости</a>
+    <a class="category-link" href="#" data-filter="drinks"><span>🥤</span> Напитки</a>
+  </aside>
+
+  <section class="catalog">
+    <div class="catalog-top">
+      <h1 id="sectionTitle">Новогоднее меню</h1>
+    </div>
+    <div id="productSections" class="product-sections">
+      <div class="loading">Готовим для вас меню…</div>
+    </div>
+
+    <section class="reviews-section" id="reviews">
+      <h2>Отзывы наших гостей ⭐</h2>
+      <div id="publicReviews" class="reviews-grid">
+        <div class="loading">Загружаем отзывы...</div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="productModal" aria-hidden="true">
+  <div class="product-modal">
+    <button class="modal-close" id="modalClose">×</button>
+    <div class="modal-image-side">
+      <div class="badge-new" id="modalBadge">ХИНКАЛИ МЕСЯЦА</div>
+      <img id="modalImage" src="" alt="">
+    </div>
+    <div class="modal-info-side">
+      <h2 id="modalTitle"></h2>
+      <p class="modal-desc" id="modalDescription"></p>
+      <div class="modal-weight" id="modalWeight"></div>
+
+      <details class="modal-accordion">
+        <summary>Состав и аллергены</summary>
+        <div class="accordion-content">
+          <p id="modalAllergens"><b>Аллергены:</b> Глютен, молоко, яйца.</p>
+          <p id="modalIngredients"><b>Состав:</b> Говядина, лук, специи, мука...</p>
+        </div>
+      </details>
+
+      <details class="modal-accordion">
+        <summary>Пищевая ценность</summary>
+        <div class="accordion-content">
+          <div class="nutrition-table">
+            <div class="nutrition-item"><b id="modalCalories">144</b><span>ккал</span></div>
+            <div class="nutrition-item"><b id="modalProtein">9</b><span>белки</span></div>
+            <div class="nutrition-item"><b id="modalFat">7</b><span>жиры</span></div>
+            <div class="nutrition-item"><b id="modalCarbs">22</b><span>углеводы</span></div>
+          </div>
+        </div>
+      </details>
+
+      <button class="pill add-button" id="modalAdd">
+        <span class="plus">＋</span> <span id="modalPrice"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cartModal" aria-hidden="true">
+  <div class="cart-modal">
+    <button class="modal-close" id="cartClose">×</button>
+    <h2>Корзина</h2>
+    <div id="cartItems"></div>
+    <div class="cart-total"><span>Итого</span><strong id="cartTotal">0 ₽</strong></div>
+    <a class="pill checkout-button" href="/checkout">Оформить заказ</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/main.js"></script>
+</body>
+</html>
