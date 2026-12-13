@@ -12,7 +12,7 @@ app.use(session({
   secret: 'super_secret_key_12345',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 24 }
+  cookie: { maxAge: 1000 * 60 * 60 * 24, secure: false }
 }));
 
 app.use(express.static(path.join(__dirname, 'public')));
@@ -168,7 +168,6 @@ app.patch('/api/orders/:id/delivery', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
 });
 
-// --- ОПЛАТА ЗАКАЗА В ПРОФИЛЕ ---
 app.post('/api/orders/:id/pay', auth, async (req, res) => {
   try {
     const orderId = req.params.id;
@@ -194,7 +193,6 @@ app.post('/api/orders/:id/pay', auth, async (req, res) => {
   }
 });
 
-// --- ЧЕКИ (ПОЛЬЗОВАТЕЛЬ) ---
 app.get('/api/receipts', auth, async (req, res) => {
   try {
     const r = await pool.query('SELECT * FROM receipts WHERE user_id = $1 ORDER BY id DESC', [req.session.user.id]);
@@ -294,7 +292,6 @@ app.patch('/api/admin/users/:id/ban', admin, async (req, res) => {
   } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
 });
 
-// --- ЧЕКИ (АДМИН) ---
 app.get('/api/admin/receipts', admin, async (req, res) => {
   try {
     const r = await pool.query('SELECT * FROM receipts ORDER BY id DESC');
@@ -316,5 +313,5 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public/admin.
 app.get('/checkout', (req, res) => res.sendFile(path.join(__dirname, 'public/checkout.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'public/profile.html')));
 
-const PORT = 3000;
-app.listen(PORT, () => console.log(`✅ Сервер: http://localhost:${PORT}`));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => console.log(`✅ Сервер: http://localhost:${PORT}`));
