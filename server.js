@@ -12,7 +12,7 @@ app.use(session({
   secret: 'super_secret_key_12345',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 24, secure: false }
+  cookie: { maxAge: 1000 * 60 * 60 * 24 }
 }));
 
 app.use(express.static(path.join(__dirname, 'public')));
@@ -40,6 +40,7 @@ app.post('/api/register', async (req, res) => {
     req.session.user = r.rows[0];
     res.json({ user: r.rows[0] });
   } catch (e) {
+    console.error('REGISTER ERROR:', e);
     if (e.code === '23505') return res.status(400).json({ error: 'Имя занято' });
     res.status(500).json({ error: 'Ошибка сервера' });
   }
@@ -61,6 +62,7 @@ app.post('/api/login', async (req, res) => {
     req.session.user = { id: user.id, username: user.username, role: user.role, is_banned: user.is_banned };
     res.json({ user: req.session.user });
   } catch (e) {
+    console.error('LOGIN ERROR:', e);
     res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
@@ -73,7 +75,10 @@ app.get('/api/products', async (req, res) => {
   try {
     const r = await pool.query('SELECT d.*, c.slug as category_slug FROM dishes d JOIN categories c ON d.category_id = c.id');
     res.json(r.rows);
-  } catch (e) { res.status(500).json({ error: 'Ошибка БД' }); }
+  } catch (e) {
+    console.error('PRODUCTS ERROR:', e);
+    res.status(500).json({ error: 'Ошибка БД' });
+  }
 });
 
 // --- КОРЗИНА ---
@@ -95,7 +100,10 @@ app.post('/api/cart', auth, async (req, res) => {
       req.session.cart.push({ id: dish.id, title: dish.title, price: dish.price, image: dish.image, quantity: 1 });
     }
     res.json(req.session.cart);
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('CART ADD ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.patch('/api/cart/:id', auth, (req, res) => {
@@ -129,9 +137,9 @@ app.post('/api/orders', auth, async (req, res) => {
     }
     req.session.cart = [];
     res.json({ orderId });
-  } catch (e) { 
-    console.error(e);
-    res.status(500).json({ error: 'Ошибка оформления' }); 
+  } catch (e) {
+    console.error('ORDER ERROR:', e);
+    res.status(500).json({ error: 'Ошибка оформления' });
   }
 });
 
@@ -146,14 +154,14 @@ app.get('/api/orders', auth, async (req, res) => {
         const readyTime = new Date(o.ready_at).getTime();
         const now = new Date().getTime();
         if (readyTime < now && !['completed', 'cancelled'].includes(o.status) && !o.is_delivered) {
-          o.is_late = true; 
+          o.is_late = true;
         }
       }
     }
     res.json(orders);
-  } catch (e) { 
-    console.error(e);
-    res.status(500).json({ error: 'Ошибка сервера' }); 
+  } catch (e) {
+    console.error('ORDERS GET ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
   }
 });
 
@@ -161,11 +169,14 @@ app.patch('/api/orders/:id/delivery', auth, async (req, res) => {
   try {
     const { isDelivered, gift } = req.body;
     await pool.query(
-      'UPDATE orders SET is_delivered = $1, gift_choice = $2 WHERE id = $3 AND user_id = $4', 
+      'UPDATE orders SET is_delivered = $1, gift_choice = $2 WHERE id = $3 AND user_id = $4',
       [isDelivered, gift || null, req.params.id, req.session.user.id]
     );
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('DELIVERY ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.post('/api/orders/:id/pay', auth, async (req, res) => {
@@ -187,9 +198,9 @@ app.post('/api/orders/:id/pay', auth, async (req, res) => {
     );
 
     res.json({ ok: true });
-  } catch (e) { 
-    console.error(e);
-    res.status(500).json({ error: 'Ошибка оплаты' }); 
+  } catch (e) {
+    console.error('PAY ERROR:', e);
+    res.status(500).json({ error: 'Ошибка оплаты' });
   }
 });
 
@@ -197,7 +208,10 @@ app.get('/api/receipts', auth, async (req, res) => {
   try {
     const r = await pool.query('SELECT * FROM receipts WHERE user_id = $1 ORDER BY id DESC', [req.session.user.id]);
     res.json(r.rows);
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('RECEIPTS GET ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 // --- ОТЗЫВЫ ---
@@ -205,7 +219,10 @@ app.get('/api/reviews', async (req, res) => {
   try {
     const r = await pool.query("SELECT * FROM reviews WHERE status = 'published' ORDER BY id DESC");
     res.json(r.rows);
-  } catch (e) { res.json([]); }
+  } catch (e) {
+    console.error('REVIEWS GET ERROR:', e);
+    res.json([]);
+  }
 });
 
 app.post('/api/reviews', auth, async (req, res) => {
@@ -213,7 +230,10 @@ app.post('/api/reviews', auth, async (req, res) => {
   try {
     await pool.query('INSERT INTO reviews (user_id, username, rating, body) VALUES ($1,$2,$3,$4)', [req.session.user.id, req.session.user.username, rating, body]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('REVIEW POST ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 // --- АДМИНКА ---
@@ -223,7 +243,10 @@ app.get('/api/admin/stats', admin, async (req, res) => {
     const users = await pool.query("SELECT COUNT(*) FROM users");
     const reviews = await pool.query("SELECT COUNT(*) FROM reviews WHERE status = 'pending'");
     res.json({ newOrders: orders.rows[0].count, users: users.rows[0].count, pendingReviews: reviews.rows[0].count });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('STATS ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.get('/api/admin/orders', admin, async (req, res) => {
@@ -235,7 +258,10 @@ app.get('/api/admin/orders', admin, async (req, res) => {
       o.items = items.rows;
     }
     res.json(orders);
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN ORDERS ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.patch('/api/admin/orders/:id', admin, async (req, res) => {
@@ -247,7 +273,10 @@ app.patch('/api/admin/orders/:id', admin, async (req, res) => {
   try {
     await pool.query('UPDATE orders SET status = $1, ready_at = $2 WHERE id = $3', [status, ready_at, req.params.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN ORDER PATCH ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.delete('/api/admin/orders/:id', admin, async (req, res) => {
@@ -255,55 +284,80 @@ app.delete('/api/admin/orders/:id', admin, async (req, res) => {
     await pool.query('DELETE FROM order_items WHERE order_id = $1', [req.params.id]);
     await pool.query('DELETE FROM orders WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка удаления' }); }
+  } catch (e) {
+    console.error('ADMIN ORDER DELETE ERROR:', e);
+    res.status(500).json({ error: 'Ошибка удаления' });
+  }
 });
 
 app.get('/api/admin/reviews', admin, async (req, res) => {
   try {
     const r = await pool.query('SELECT * FROM reviews ORDER BY id DESC');
     res.json(r.rows);
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN REVIEWS ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.patch('/api/admin/reviews/:id', admin, async (req, res) => {
   try {
     await pool.query('UPDATE reviews SET status = $1 WHERE id = $2', [req.body.status, req.params.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN REVIEW PATCH ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.delete('/api/admin/reviews/:id', admin, async (req, res) => {
   try {
     await pool.query('DELETE FROM reviews WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка удаления' }); }
+  } catch (e) {
+    console.error('ADMIN REVIEW DELETE ERROR:', e);
+    res.status(500).json({ error: 'Ошибка удаления' });
+  }
 });
 
 app.get('/api/admin/users', admin, async (req, res) => {
   try {
     const r = await pool.query('SELECT id, username, phone, is_banned, created_at FROM users ORDER BY id DESC');
     res.json(r.rows);
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN USERS ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
+
 app.patch('/api/admin/users/:id/ban', admin, async (req, res) => {
   try {
     await pool.query('UPDATE users SET is_banned = $1 WHERE id = $2', [req.body.banned, req.params.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN BAN ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.get('/api/admin/receipts', admin, async (req, res) => {
   try {
     const r = await pool.query('SELECT * FROM receipts ORDER BY id DESC');
     res.json(r.rows);
-  } catch (e) { res.status(500).json({ error: 'Ошибка сервера' }); }
+  } catch (e) {
+    console.error('ADMIN RECEIPTS ERROR:', e);
+    res.status(500).json({ error: 'Ошибка сервера' });
+  }
 });
 
 app.delete('/api/admin/receipts/:id', admin, async (req, res) => {
   try {
     await pool.query('DELETE FROM receipts WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: 'Ошибка удаления' }); }
+  } catch (e) {
+    console.error('ADMIN RECEIPT DELETE ERROR:', e);
+    res.status(500).json({ error: 'Ошибка удаления' });
+  }
 });
 
 // --- МАРШРУТЫ СТРАНИЦ ---
