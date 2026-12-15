@@ -8,35 +8,43 @@
 </head>
 <body class="intro-pending">
 <div class="intro" id="intro">
-  <div class="intro-mark">Старик<br>Хинкалыч</div>
-  <div class="intro-line"></div>
-  <p>Новый год уже близко...</p>
+  <div class="intro-hinkal">
+    <img src="/img/bighinkal.png" alt="Хинкали">
+  </div>
+  <div class="intro-text">
+    <div class="intro-mark">Старик Хинкалыч</div>
+    <div class="intro-line"></div>
+    <p>Новый год уже близко...</p>
+  </div>
 </div>
 
 <div id="snow-container"></div>
 
 <header class="site-header">
   <a class="logo" href="/">
-    <div class="logo-text">Старик<br>Хинкалыч</div>
+    <img src="/img/logo.png" alt="Старик Хинкалыч" class="logo-img">
+    <div class="logo-text">Старик Хинкалыч<small>Новый год уже близко...</small></div>
   </a>
   <nav>
+    <a href="/" class="nav-link">Главная</a>
+    <a href="#menu" class="nav-link">Меню</a>
     <a href="#" class="pill cart-btn" id="cartLink">
       🛒 Корзина <span id="cartCount">0</span>
     </a>
-    <a href="/auth" class="pill auth-btn" id="authLink">Войти</a>
+    <a href="/auth" class="pill auth-btn" id="authLink">👤 Профиль</a>
     <a href="/profile" class="pill profile-btn" id="profileLink" hidden></a>
   </nav>
 </header>
 
-<main class="page-shell">
+<main class="page-shell" id="menu">
   <aside class="sidebar">
-    <a class="category-link active" href="#" data-filter="all"><span>❄️</span> Новое</a>
-    <a class="category-link" href="#" data-filter="khinkali"><span>🥟</span> Хинкали</a>
-    <a class="category-link" href="#" data-filter="hot"><span>🍲</span> Горячее</a>
-    <a class="category-link" href="#" data-filter="bakery"><span>🥧</span> Мучное</a>
-    <a class="category-link" href="#" data-filter="snacks"><span>🥗</span> Закуски</a>
-    <a class="category-link" href="#" data-filter="sweets"><span>🍰</span> Сладости</a>
-    <a class="category-link" href="#" data-filter="drinks"><span>🥤</span> Напитки</a>
+    <a class="category-link active" href="#" data-filter="all"><img src="/img/icon_new.png" alt=""><span>Новое</span></a>
+    <a class="category-link" href="#" data-filter="khinkali"><img src="/img/icon_hinkal.png" alt=""><span>Хинкали</span></a>
+    <a class="category-link" href="#" data-filter="hot"><img src="/img/icon_ocnovn.png" alt=""><span>Горячее</span></a>
+    <a class="category-link" href="#" data-filter="bakery"><img src="/img/icon_much.png" alt=""><span>Мучное</span></a>
+    <a class="category-link" href="#" data-filter="snacks"><img src="/img/icon_zakusk.png" alt=""><span>Закуски</span></a>
+    <a class="category-link" href="#" data-filter="sweets"><img src="/img/icon_sweet.png" alt=""><span>Сладости</span></a>
+    <a class="category-link" href="#" data-filter="drinks"><img src="/img/icon_drink.png" alt=""><span>Напитки</span></a>
   </aside>
 
   <section class="catalog">
