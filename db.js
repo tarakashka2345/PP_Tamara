@@ -1,7 +1,6 @@
 const { Pool } = require('pg');
 
-// Если есть переменная окружения DATABASE_URL (на Render), используем её.
-// Иначе используем локальные настройки (для работы на твоем компьютере).
+
 const pool = new Pool(
   process.env.DATABASE_URL 
     ? { 
