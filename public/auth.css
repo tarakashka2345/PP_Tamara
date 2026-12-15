@@ -27,3 +27,13 @@ form input:focus { border-color: var(--wine); outline: none; box-shadow: 0 0 0 3
   cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(153, 29, 32, 0.3);
 }
 .pill:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(153, 29, 32, 0.4); }
+
+@media (max-width: 600px) {
+  body { padding: 15px; }
+  .auth-card { padding: 25px 20px; border-radius: 24px; width: 100%; }
+  .auth-card h1 { font-size: 22px; }
+  .auth-tabs { flex-wrap: wrap; gap: 5px; }
+  .tab { padding: 10px; font-size: 12px; }
+  form input { padding: 12px; font-size: 14px; }
+  .pill { padding: 14px; font-size: 15px; }
+}
