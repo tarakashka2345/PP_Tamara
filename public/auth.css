@@ -16,6 +16,7 @@ body {
   background: var(--bg);
   font-family: 'Manrope', sans-serif; color: var(--ink);
   padding: 20px;
+  
 }
 
 .auth-card {
