@@ -18,12 +18,19 @@
 body { 
   margin: 0; 
   background-image: url(/img/back.png);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--ink); 
   font-family: 'Manrope', sans-serif; 
   overflow-x: hidden;
-  background-size: 100%;
-  background-repeat:no-repeat;
-background-attachment: fixed;
+}
+@media (max-width: 600px) {
+  body {
+    background-size: cover;
+    background-position: center top; /* верх картинки виден лучше на мобильных */
+  }
 }
 
 #snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
