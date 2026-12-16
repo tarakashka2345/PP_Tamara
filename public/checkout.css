@@ -1,28 +1,44 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
-:root { --wine: #991d20; --wine-dark: #781518; --bg: #f4f1ee; --ink: #171513; }
+
+:root {
+  --wine: #7a1218;
+  --wine-dark: #5c0d12;
+  --bg: #f7efe6;
+  --ink: #2b1d16;
+  --line: #e8ddd2;
+  --gold: #b08968;
+}
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: 'Manrope', sans-serif;
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 30-30 30L0 30z' fill='%23991d20' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
-.simple-header { height: 90px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; align-items: center; padding: 0 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-bottom: 2px solid var(--wine); position: sticky; top: 0; z-index: 10; }
+
+.simple-header { height: 90px; background: #fff; display: flex; align-items: center; padding: 0 40px; box-shadow: 0 4px 20px rgba(90, 40, 20, 0.08); border-bottom: 3px solid var(--wine); position: sticky; top: 0; z-index: 10; }
 .simple-header a { color: var(--wine); text-decoration: none; font-weight: 700; font-size: 16px; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
 .simple-header a:hover { transform: translateX(-5px); }
-.checkout-page { max-width: 680px; margin: 50px auto; background: #fff; padding: 45px; border-radius: 32px; box-shadow: 0 15px 40px rgba(153, 29, 32, 0.1); border: 2px solid #fff; }
+
+.checkout-page { max-width: 680px; margin: 50px auto; background: #fff; padding: 45px; border-radius: 32px; box-shadow: 0 15px 40px rgba(90, 40, 20, 0.1); border: 2px solid #fff; }
 .checkout-page h1 { font-family: 'Playfair Display', serif; font-size: 38px; margin-top: 0; margin-bottom: 30px; color: var(--wine); }
 #cartSummary { background: #faf8f5; padding: 20px; border-radius: 16px; margin-bottom: 30px; font-size: 16px; font-weight: 700; color: var(--wine); border: 1px dashed #e8e2dc; }
+
 .form-row { margin-bottom: 25px; }
 .form-row label { display: block; font-size: 13px; font-weight: 700; color: #49433e; margin-bottom: 10px; }
 .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 16px; border: 1px solid #e8e2dc; border-radius: 14px; font-family: 'Manrope', sans-serif; font-size: 15px; background: #faf8f5; outline: none; transition: 0.3s; }
-.form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--wine); background: #fff; box-shadow: 0 0 0 4px rgba(153, 29, 32, 0.1); }
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--wine); background: #fff; box-shadow: 0 0 0 4px rgba(122, 18, 24, 0.1); }
 .form-row textarea { resize: vertical; min-height: 100px; }
+
 .payment-options { display: flex; gap: 15px; margin-top: 10px; }
 .payment-radio { flex: 1; cursor: pointer; position: relative; }
 .payment-radio input { position: absolute; opacity: 0; cursor: pointer; }
 .payment-radio .radio-box { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; background: #faf8f5; border: 2px solid #e8e2dc; border-radius: 14px; font-weight: 700; font-size: 15px; transition: 0.3s; user-select: none; }
-.payment-radio input:checked + .radio-box { border-color: var(--wine); background: #fdf3f3; color: var(--wine); box-shadow: 0 4px 15px rgba(153, 29, 32, 0.1); }
-.pill { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 18px; margin-top: 15px; border: none; border-radius: 999px; background: linear-gradient(135deg, #991d20, #781518); color: #fff; font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(153, 29, 32, 0.3); }
-.pill:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(153, 29, 32, 0.4); }
+.payment-radio input:checked + .radio-box { border-color: var(--wine); background: #fdf3f3; color: var(--wine); box-shadow: 0 4px 15px rgba(122, 18, 24, 0.1); }
+
+#cardFields { background: #faf8f5; padding: 20px; border-radius: 16px; margin-bottom: 20px; border: 1px dashed #e8e2dc; }
+
+.pill { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 18px; margin-top: 15px; border: none; border-radius: 999px; background: linear-gradient(135deg, #7a1218, #5c0d12); color: #fff; font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(122, 18, 24, 0.3); }
+.pill:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(122, 18, 24, 0.4); }
 #checkoutMsg { text-align: center; font-size: 14px; font-weight: 600; color: var(--wine); margin-top: 15px; }
 
 @media (max-width: 600px) {

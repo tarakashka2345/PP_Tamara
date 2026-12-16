@@ -1,39 +1,65 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
-:root { --wine: #991d20; --wine-dark: #781518; --bg: #f4f1ee; --ink: #171513; }
+
+:root {
+  --wine: #7a1218;
+  --wine-dark: #5c0d12;
+  --bg: #f7efe6;
+  --ink: #2b1d16;
+  --line: #e8ddd2;
+  --gold: #b08968;
+}
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 0%, #fdf3f3, var(--bg));
+  background: var(--bg);
   font-family: 'Manrope', sans-serif; color: var(--ink);
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 30-30 30L0 30z' fill='%23991d20' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  padding: 20px;
 }
+
 .auth-card {
-  background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
-  width: min(440px, 90%); padding: 45px; border-radius: 32px;
-  box-shadow: 0 20px 60px rgba(153, 29, 32, 0.15);
+  background: #fff;
+  width: min(460px, 100%); padding: 40px; border-radius: 32px;
+  box-shadow: 0 20px 60px rgba(90, 40, 20, 0.15);
   border: 2px solid #fff;
 }
-.auth-card h1 { font-family: 'Playfair Display', serif; font-size: 28px; margin-top: 0; margin-bottom: 25px; color: #2b2523; }
-.auth-tabs { display: flex; background: #f4f1ee; padding: 6px; border-radius: 30px; margin-bottom: 25px; }
+
+.auth-card h1 { font-family: 'Playfair Display', serif; font-size: 28px; margin-top: 0; margin-bottom: 25px; color: var(--ink); text-align: center; }
+
+.auth-tabs { display: flex; background: #f4ece4; padding: 6px; border-radius: 30px; margin-bottom: 25px; }
 .tab { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 25px; font-size: 14px; font-weight: 700; color: #716b65; cursor: pointer; transition: all 0.3s; }
-.tab.active { background: #fff; color: var(--wine); box-shadow: 0 4px 15px rgba(153, 29, 32, 0.1); }
+.tab.active { background: #fff; color: var(--wine); box-shadow: 0 4px 15px rgba(122, 18, 24, 0.1); }
+
 form label { display: block; font-size: 13px; font-weight: 700; color: #49433e; margin-bottom: 15px; }
-form input:focus { border-color: var(--wine); outline: none; box-shadow: 0 0 0 3px rgba(153, 29, 32, 0.1); }
+form input {
+  display: block; width: 100%; padding: 14px; margin-top: 8px;
+  border-radius: 12px; border: 1px solid #e8e2dc; background: #faf8f5;
+  font-family: inherit; font-size: 14px; outline: none; transition: 0.2s;
+}
+form input:focus { border-color: var(--wine); background: #fff; box-shadow: 0 0 0 3px rgba(122, 18, 24, 0.1); }
+
 .pill {
   display: inline-flex; align-items: center; justify-content: center; width: 100%;
-  padding: 16px; margin-top: 10px; border: none; border-radius: 999px;
-  background: linear-gradient(135deg, #991d20, #781518); color: #fff;
+  padding: 16px; margin-top: 15px; border: none; border-radius: 999px;
+  background: linear-gradient(135deg, #7a1218, #5c0d12); color: #fff;
   font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 700;
-  cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(153, 29, 32, 0.3);
+  cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(122, 18, 24, 0.3);
 }
-.pill:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(153, 29, 32, 0.4); }
+.pill:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(122, 18, 24, 0.4); }
+
+#formMessage { color: var(--wine); font-size: 13px; margin-top: 15px; text-align: center; font-weight: 600; min-height: 18px; }
+
+.admin-link {
+  display: block; margin: 20px auto 0; background: none; border: none;
+  color: #a08c7c; font-size: 13px; text-decoration: underline;
+  cursor: pointer; transition: 0.2s; font-family: inherit;
+}
+.admin-link:hover { color: var(--wine); }
 
 @media (max-width: 600px) {
-  body { padding: 15px; }
-  .auth-card { padding: 25px 20px; border-radius: 24px; width: 100%; }
+  .auth-card { padding: 25px 20px; border-radius: 24px; }
   .auth-card h1 { font-size: 22px; }
-  .auth-tabs { flex-wrap: wrap; gap: 5px; }
   .tab { padding: 10px; font-size: 12px; }
-  form input { padding: 12px; font-size: 14px; }
   .pill { padding: 14px; font-size: 15px; }
 }

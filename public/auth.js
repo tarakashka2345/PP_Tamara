@@ -1,34 +1,67 @@
 const form = document.querySelector('#authForm');
 const msg = document.querySelector('#formMessage');
-let mode = 'login';
+const title = document.querySelector('#formTitle');
+const tabs = document.querySelector('#authTabs');
+const nameLabel = document.querySelector('#nameLabel');
+const phoneLabel = document.querySelector('#phoneLabel');
+const submitBtn = form.querySelector('button[type=submit]');
+const adminBtn = document.querySelector('#adminModeBtn');
 
-function setMode(m) {
-  mode = m;
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-  document.querySelector('#formTitle').textContent = m === 'register' ? 'Регистрация' : m === 'admin' ? 'Вход администратора' : 'Вход в аккаунт';
-  
-  // Скрываем поля для админа
-  const isAdmin = m === 'admin';
-  document.querySelector('#phoneLabel').hidden = m !== 'register';
-  document.querySelector('#nameLabel').hidden = isAdmin; 
-  
-  form.elements.username.required = !isAdmin;
-  
-  form.querySelector('button[type=submit]').textContent = m === 'register' ? 'Зарегистрироваться' : m === 'admin' ? 'Войти как админ' : 'Войти';
+let mode = 'login'; // 'login' | 'register' | 'admin'
+
+function updateUI() {
+  if (mode === 'admin') {
+    title.textContent = 'Вход администратора';
+    tabs.style.display = 'none';
+    nameLabel.hidden = true;     // скрываем поле логина
+    phoneLabel.hidden = true;
+    submitBtn.textContent = 'Войти как админ';
+    adminBtn.textContent = '← Назад к обычному входу';
+  } else {
+    tabs.style.display = 'flex';
+    title.textContent = mode === 'register' ? 'Регистрация' : 'Вход в аккаунт';
+    nameLabel.hidden = false;
+    phoneLabel.hidden = mode !== 'register';
+    submitBtn.textContent = mode === 'register' ? 'Зарегистрироваться' : 'Войти';
+    adminBtn.textContent = 'Войти как администратор';
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  }
   msg.textContent = '';
 }
 
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+// Переключение вкладок Войти / Регистрация
+document.querySelectorAll('.tab').forEach(b => {
+  b.onclick = () => {
+    mode = b.dataset.mode;
+    updateUI();
+  };
+});
+
+// Кнопка админа внизу
+adminBtn.onclick = () => {
+  mode = (mode === 'admin') ? 'login' : 'admin';
+  updateUI();
+};
 
 form.onsubmit = async e => {
   e.preventDefault();
   msg.textContent = '';
   const fd = new FormData(form);
-  
-  // Если режим админа, отправляем только пароль
-  const body = mode === 'admin' 
-    ? { username: 'admin', password: fd.get('password') } 
-    : { username: fd.get('username'), password: fd.get('password'), phone: fd.get('phone') };
+
+  let body;
+  if (mode === 'admin') {
+    // Для админа отправляем только пароль, логин подставляем сами
+    body = {
+      username: 'admin',
+      password: fd.get('password')
+    };
+  } else {
+    body = {
+      username: fd.get('username'),
+      password: fd.get('password'),
+      phone: fd.get('phone')
+    };
+  }
 
   try {
     const r = await fetch(mode === 'register' ? '/api/register' : '/api/login', {
@@ -43,3 +76,5 @@ form.onsubmit = async e => {
     msg.textContent = e.message;
   }
 };
+
+updateUI();

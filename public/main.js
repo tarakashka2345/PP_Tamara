@@ -13,15 +13,17 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 
 function initSnow() {
   const container = $('#snow-container');
-  for (let i = 0; i < 50; i++) {
+  const count = 20; // меньше по количеству
+  for (let i = 0; i < count; i++) {
     const snow = document.createElement('div');
     snow.className = 'snowflake';
     snow.textContent = '❄';
     snow.style.left = Math.random() * 100 + 'vw';
-    snow.style.animationDuration = (Math.random() * 3 + 2) + 's';
-    snow.style.animationDelay = (Math.random() * 5) + 's';
-    snow.style.fontSize = (Math.random() * 10 + 10) + 'px';
-    snow.style.opacity = Math.random() * 0.5 + 0.3;
+    snow.style.animationDuration = (Math.random() * 6 + 6) + 's';
+    snow.style.animationDelay = (Math.random() * 10) + 's';
+    snow.style.fontSize = (Math.random() * 12 + 24) + 'px'; // крупнее
+    snow.style.opacity = (Math.random() * 0.3 + 0.6).toFixed(2); // белее и заметнее
+    snow.style.color = '#51121277';
     container.appendChild(snow);
   }
 }
@@ -78,7 +80,6 @@ function renderProducts(filter = 'all') {
     const list = products.filter(p => p.category_slug === slug);
     if (!list.length) return '';
     
-    // Если выбрано "Все" (Новое) — добавляем заголовок. Если конкретная категория — не добавляем.
     const headingHtml = filter === 'all' ? `<h2 class="section-heading">${title}</h2>` : '';
     
     return `<section id="${slug}" style="margin-bottom: 40px;">

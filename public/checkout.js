@@ -7,10 +7,14 @@ async function api(url, opts = {}) {
   return d;
 }
 
+let userPhone = '';
+
 async function init() {
   try {
     const me = await api('/api/me');
     if (!me.user) { location.href = '/auth'; return; }
+
+    userPhone = me.user.phone || '';
 
     const cart = await api('/api/cart');
     if (!cart.length) {
@@ -29,6 +33,9 @@ $('#checkoutForm').onsubmit = async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const body = Object.fromEntries(fd.entries());
+
+  if (!body.phone) body.phone = userPhone || '+7 000 000-00-00';
+
   try {
     await api('/api/orders', { method: 'POST', body: JSON.stringify(body) });
     alert('Заказ успешно оформлен! Спасибо за заказ.');

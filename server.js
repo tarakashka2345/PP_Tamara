@@ -34,7 +34,7 @@ app.post('/api/register', async (req, res) => {
   try {
     const hash = await bcrypt.hash(password, 10);
     const r = await pool.query(
-      'INSERT INTO users (username, password_hash, phone) VALUES ($1,$2,$3) RETURNING id, username, role',
+      'INSERT INTO users (username, password_hash, phone) VALUES ($1,$2,$3) RETURNING id, username, role, phone',
       [username, hash, phone]
     );
     req.session.user = r.rows[0];
@@ -59,7 +59,13 @@ app.post('/api/login', async (req, res) => {
     if (user.is_banned) return res.status(403).json({ error: 'Аккаунт заблокирован' });
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) return res.status(400).json({ error: 'Неверный логин или пароль' });
-    req.session.user = { id: user.id, username: user.username, role: user.role, is_banned: user.is_banned };
+    req.session.user = {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      is_banned: user.is_banned,
+      phone: user.phone
+    };
     res.json({ user: req.session.user });
   } catch (e) {
     console.error('LOGIN ERROR:', e);
@@ -67,7 +73,17 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-app.get('/api/me', (req, res) => res.json({ user: req.session.user || null }));
+app.get('/api/me', async (req, res) => {
+  if (!req.session.user) return res.json({ user: null });
+  try {
+    if (req.session.user.role !== 'admin' && !req.session.user.phone) {
+      const r = await pool.query('SELECT phone FROM users WHERE id = $1', [req.session.user.id]);
+      if (r.rowCount > 0) req.session.user.phone = r.rows[0].phone;
+    }
+  } catch (e) { console.error('ME ERROR:', e); }
+  res.json({ user: req.session.user });
+});
+
 app.post('/api/logout', (req, res) => { req.session.destroy(); res.json({ ok: true }); });
 
 // --- ТОВАРЫ ---
@@ -125,11 +141,12 @@ app.post('/api/orders', auth, async (req, res) => {
   if (!cart.length) return res.status(400).json({ error: 'Корзина пуста' });
   try {
     const total = cart.reduce((s, x) => s + x.price * x.quantity, 0);
+    const finalPhone = phone || req.session.user.phone || '+7 000 000-00-00';
     const r = await pool.query(
       `INSERT INTO orders 
       (user_id, total, delivery_type, phone, address, comment, payment_method, card_number, card_expiry, card_cvv, is_delivered) 
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, false) RETURNING id`,
-      [req.session.user.id, total, deliveryType, phone, address, comment, paymentMethod || 'cash', cardNumber || null, cardExpiry || null, cardCvv || null]
+      [req.session.user.id, total, deliveryType, finalPhone, address, comment, paymentMethod || 'cash', cardNumber || null, cardExpiry || null, cardCvv || null]
     );
     const orderId = r.rows[0].id;
     for (const item of cart) {
@@ -183,20 +200,15 @@ app.post('/api/orders/:id/pay', auth, async (req, res) => {
   try {
     const orderId = req.params.id;
     const userId = req.session.user.id;
-
     const ord = await pool.query('SELECT * FROM orders WHERE id = $1 AND user_id = $2', [orderId, userId]);
     if (ord.rowCount === 0) return res.status(404).json({ error: 'Заказ не найден' });
-
     const order = ord.rows[0];
     if (order.is_paid) return res.status(400).json({ error: 'Заказ уже оплачен' });
-
     await pool.query('UPDATE orders SET is_paid = true WHERE id = $1', [orderId]);
-
     await pool.query(
       'INSERT INTO receipts (order_id, user_id, username, total, payment_method) VALUES ($1,$2,$3,$4,$5)',
       [orderId, userId, req.session.user.username, order.total, order.payment_method]
     );
-
     res.json({ ok: true });
   } catch (e) {
     console.error('PAY ERROR:', e);
